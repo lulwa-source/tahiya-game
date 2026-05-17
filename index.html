@@ -933,6 +933,19 @@
       <button class="win-btn win-btn-print" id="submitThanksBtn" onclick="submitThanks()">إرسال كلمة الشكر</button>
       <button class="win-btn win-btn-restart" onclick="restartGame()">العب مرة أخرى</button>
     </div>
+
+    <!-- Share buttons (shown after submit) -->
+    <div id="shareArea" style="display:none;margin-top:1rem;text-align:center;">
+      <p style="font-weight:700;color:#8a0a20;margin-bottom:.75rem;font-size:1.1rem;">شاركنا بشهادة الشكر لخط الدفاع الأول</p>
+      <div style="display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;">
+        <button class="win-btn" style="background:#25d366;color:#fff;" onclick="shareWhatsApp()">📱 واتساب</button>
+        <button class="win-btn" style="background:#1da1f2;color:#fff;" onclick="shareTwitter()">🐦 تويتر/X</button>
+        <button class="win-btn" style="background:#b68a35;color:#fff;" onclick="shareNative()">📤 مشاركة</button>
+        <button class="win-btn" style="background:#4A7B4B;color:#fff;" onclick="downloadThanksImage()">⬇️ تحميل صورة</button>
+        <button class="win-btn" style="background:#444;color:#fff;" onclick="copyThanksLink()">🔗 نسخ الرابط</button>
+      </div>
+      <p id="shareStatus" style="margin-top:.6rem;font-weight:700;color:#4A7B4B;min-height:1.2em;"></p>
+    </div>
   </div>
 </div>
 
@@ -1528,6 +1541,8 @@ function restartGame() {
     submitBtn.textContent = 'إرسال كلمة الشكر';
     submitBtn.setAttribute('onclick', 'submitThanks()');
   }
+  const shareArea = document.getElementById('shareArea');
+  if (shareArea) shareArea.style.display = 'none';
 
   closeModal();
 }
@@ -1565,6 +1580,129 @@ function submitThanks() {
   const btn = document.getElementById('submitThanksBtn');
   btn.textContent = 'طباعة رسالة الشكر';
   btn.setAttribute('onclick', 'window.print()');
+
+  // Show share area
+  const shareArea = document.getElementById('shareArea');
+  if (shareArea) shareArea.style.display = 'block';
+}
+
+// ===== SHARE FUNCTIONS =====
+function getThanksMessage() {
+  const text = document.getElementById('thanksDisplayText').textContent || '';
+  const name = document.getElementById('thanksDisplayName').textContent.replace(/^—\s*/, '') || '';
+  let msg = '🇦🇪 شهادة شكر وتقدير لخط الدفاع الأول 🇦🇪\n\n';
+  msg += '"' + text + '"\n';
+  if (name) msg += '— ' + name + '\n';
+  msg += '\nمن مسابقة «وطني إبداعي» – مبادرة تحية لخط الدفاع الأول\n';
+  msg += 'مدرسة بُعيا – وزارة التربية والتعليم – الإمارات\n';
+  msg += '\nشاركونا اللعبة: ' + window.location.href;
+  return msg;
+}
+
+function showShareStatus(t) {
+  const s = document.getElementById('shareStatus');
+  if (!s) return;
+  s.textContent = t;
+  setTimeout(() => { s.textContent = ''; }, 2500);
+}
+
+function shareWhatsApp() {
+  const url = 'https://wa.me/?text=' + encodeURIComponent(getThanksMessage());
+  window.open(url, '_blank');
+}
+
+function shareTwitter() {
+  const url = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(getThanksMessage());
+  window.open(url, '_blank');
+}
+
+async function shareNative() {
+  const data = {
+    title: 'شهادة شكر لخط الدفاع الأول',
+    text: getThanksMessage()
+  };
+  if (navigator.share) {
+    try { await navigator.share(data); showShareStatus('تمت المشاركة'); }
+    catch(e) { /* user cancelled */ }
+  } else {
+    copyThanksLink();
+  }
+}
+
+async function copyThanksLink() {
+  try {
+    await navigator.clipboard.writeText(getThanksMessage());
+    showShareStatus('✓ تم نسخ الرسالة');
+  } catch(e) {
+    showShareStatus('تعذّر النسخ');
+  }
+}
+
+function downloadThanksImage() {
+  // Render the certificate to a canvas using SVG foreignObject
+  const text = document.getElementById('thanksDisplayText').textContent || '';
+  const name = document.getElementById('thanksDisplayName').textContent || '';
+  const W = 1080, H = 1350;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+    <defs>
+      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#fdfaf3"/>
+        <stop offset="100%" stop-color="#f5efe0"/>
+      </linearGradient>
+    </defs>
+    <rect width="${W}" height="${H}" fill="url(#bg)"/>
+    <rect x="30" y="30" width="${W-60}" height="${H-60}" fill="none" stroke="#b68a35" stroke-width="6" stroke-dasharray="14 10" rx="30"/>
+    <rect x="0" y="0" width="${W/4}" height="24" fill="#c8102e"/>
+    <rect x="${W/4}" y="0" width="${W/4}" height="24" fill="#00843d"/>
+    <rect x="${W/2}" y="0" width="${W/4}" height="24" fill="#fff"/>
+    <rect x="${3*W/4}" y="0" width="${W/4}" height="24" fill="#000"/>
+    <rect x="0" y="${H-24}" width="${W/4}" height="24" fill="#c8102e"/>
+    <rect x="${W/4}" y="${H-24}" width="${W/4}" height="24" fill="#00843d"/>
+    <rect x="${W/2}" y="${H-24}" width="${W/4}" height="24" fill="#fff"/>
+    <rect x="${3*W/4}" y="${H-24}" width="${W/4}" height="24" fill="#000"/>
+    <foreignObject x="80" y="100" width="${W-160}" height="${H-200}">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-family:'Tajawal','Cairo','Segoe UI',sans-serif;direction:rtl;text-align:center;color:#1a1a1a;">
+        <div style="font-size:38px;color:#8a0a20;font-weight:900;margin-bottom:8px;">🇦🇪 شهادة شكر وتقدير 🇦🇪</div>
+        <div style="font-size:30px;color:#b68a35;font-weight:700;margin-bottom:24px;">لخط الدفاع الأول</div>
+        <div style="font-size:24px;color:#5e5b54;line-height:1.7;margin-bottom:30px;">
+          إلى كلِّ من حملَ على عاتقه حماية الوطن<br/>
+          الطبيب والممرّض والشرطي والإطفائي<br/>
+          الجندي والمُسعِف والمعلّم وعامل النظافة
+        </div>
+        <div style="font-size:34px;color:#1a1a1a;font-weight:700;line-height:1.8;padding:30px 24px;background:rgba(255,255,255,.7);border:3px solid #d4a84a;border-radius:24px;margin:0 20px 24px;white-space:pre-wrap;">${text.replace(/[<>&]/g, c=>({ '<':'&lt;','>':'&gt;','&':'&amp;'}[c]))}</div>
+        <div style="font-size:28px;color:#8a0a20;font-weight:900;margin-bottom:30px;">${name.replace(/[<>&]/g, c=>({ '<':'&lt;','>':'&gt;','&':'&amp;'}[c]))}</div>
+        <div style="font-size:22px;color:#5e5b54;line-height:1.7;">
+          مسابقة «وطني إبداعي» – مبادرة تحية لخط الدفاع الأول<br/>
+          الطالبة: حمامة ذيب المنصوري – مدرسة بُعيا<br/>
+          وزارة التربية والتعليم – دولة الإمارات
+        </div>
+      </div>
+    </foreignObject>
+  </svg>`;
+  const blob = new Blob([svg], {type:'image/svg+xml;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const img = new Image();
+  img.onload = function() {
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0);
+    URL.revokeObjectURL(url);
+    canvas.toBlob(function(b) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(b);
+      a.download = 'شهادة-شكر-لخط-الدفاع-الأول.png';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showShareStatus('✓ تم تحميل الشهادة');
+    }, 'image/png');
+  };
+  img.onerror = function() {
+    URL.revokeObjectURL(url);
+    showShareStatus('تعذّر إنشاء الصورة');
+  };
+  img.src = url;
 }
 
 // ===== INIT =====
