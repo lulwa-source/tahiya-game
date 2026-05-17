@@ -880,22 +880,43 @@
       <polygon points="60,38 66,58 88,58 71,70 77,90 60,78 43,90 49,70 32,58 54,58" fill="rgba(255,255,255,.9)"/>
     </svg>
 
-    <h2 class="win-title">أحسنتِ يا بطلة!</h2>
-    <p style="font-size:1.15rem;color:#555;margin-bottom:.25rem;">لقد أكملتِ جميع المراحل بتفوّق وتميّز</p>
+    <h2 class="win-title">شكراً لمشاركتك</h2>
+    <p style="font-size:1.15rem;color:#555;margin-bottom:1rem;text-align:center;">شاركنا كلمة شكرٍ من قلبك لأبطال خطّ الدفاع الأول</p>
 
-    <!-- Certificate -->
+    <!-- Thank You Card -->
     <div class="certificate" id="certificate">
       <div style="text-align:center;">
-        <div class="cert-title">شهادة تقدير</div>
-        <div class="cert-text">
-          تشهد هذه الشهادة بأنّ الطالبة<br>
-          <span class="cert-name">حمامة ذيب المنصوري</span>
-          قد أكملت لعبة
-          <span class="cert-game">«تحية لخطّ الدفاع الأول»</span><br>
-          بتفوّق وتميّز
+        <div class="cert-title">شكر وتقدير</div>
+        <p style="color:#5e5b54;margin:.5rem 0 1rem;font-size:1.05rem;line-height:1.7;">
+          إلى كلِّ من حملَ على عاتقه حماية الوطن وصحّة أهله،<br>
+          إلى الطبيب والممرّض والشرطي والإطفائي،<br>
+          إلى الجندي والمُسعِف والمعلّم وعامل النظافة،<br>
+          نقدّمُ لكم كلَّ الشكر والامتنان
+        </p>
+
+        <!-- Thank-you input area -->
+        <div id="thanksInputArea" style="margin-top:1rem;">
+          <label for="thanksText" style="display:block;font-weight:700;color:#8a0a20;margin-bottom:.5rem;font-size:1.1rem;">
+            اكتب كلمة شكرك لأبطالنا:
+          </label>
+          <textarea id="thanksText" rows="5" maxlength="500" placeholder="مثال: شكراً لكم يا أبطال الإمارات على حمايتكم لنا ولوطننا الغالي..." style="width:100%;padding:1rem;font-family:inherit;font-size:1.1rem;line-height:1.8;border:2px solid #d4a84a;border-radius:1rem;background:#fdfaf3;color:#1a1a1a;resize:vertical;min-height:130px;direction:rtl;text-align:right;"></textarea>
+
+          <label for="thanksName" style="display:block;font-weight:700;color:#8a0a20;margin:1rem 0 .5rem;font-size:1.05rem;">
+            اسمك (اختياري):
+          </label>
+          <input id="thanksName" type="text" maxlength="60" placeholder="اكتب اسمك هنا" style="width:100%;padding:.85rem 1rem;font-family:inherit;font-size:1.05rem;border:2px solid #d4a84a;border-radius:.75rem;background:#fdfaf3;color:#1a1a1a;direction:rtl;text-align:right;">
         </div>
-        <div class="cert-footer">
-          مدرسة بُعيا &nbsp;|&nbsp; مبادرة "وطني إبداعي"<br>
+
+        <!-- Display area shown after submit -->
+        <div id="thanksDisplay" style="display:none;margin-top:1rem;padding:1.25rem;background:linear-gradient(135deg,#fdfaf3,#f5efe0);border:2px dashed #b68a35;border-radius:1rem;">
+          <div style="font-size:2rem;color:#b68a35;margin-bottom:.5rem;">❝</div>
+          <p id="thanksDisplayText" style="font-size:1.2rem;line-height:1.9;color:#1a1a1a;font-weight:500;white-space:pre-wrap;margin:0;"></p>
+          <div style="font-size:2rem;color:#b68a35;text-align:left;margin-top:.5rem;">❞</div>
+          <p id="thanksDisplayName" style="margin-top:.75rem;font-weight:700;color:#8a0a20;font-size:1.05rem;"></p>
+        </div>
+
+        <div class="cert-footer" style="margin-top:1.25rem;">
+          مبادرة "وطني إبداعي" &nbsp;|&nbsp; مدرسة بُعيا<br>
           وزارة التربية والتعليم — دولة الإمارات
         </div>
       </div>
@@ -909,7 +930,7 @@
     </div>
 
     <div class="win-buttons">
-      <button class="win-btn win-btn-print" onclick="window.print()">طباعة الشهادة</button>
+      <button class="win-btn win-btn-print" id="submitThanksBtn" onclick="submitThanks()">إرسال كلمة الشكر</button>
       <button class="win-btn win-btn-restart" onclick="restartGame()">العب مرة أخرى</button>
     </div>
   </div>
@@ -1492,7 +1513,58 @@ function restartGame() {
 
   const win = document.getElementById('winScreen');
   win.classList.remove('show');
+
+  // Reset thanks form state
+  const ta = document.getElementById('thanksText');
+  const nm = document.getElementById('thanksName');
+  const inputArea = document.getElementById('thanksInputArea');
+  const display = document.getElementById('thanksDisplay');
+  const submitBtn = document.getElementById('submitThanksBtn');
+  if (ta) ta.value = '';
+  if (nm) nm.value = '';
+  if (inputArea) inputArea.style.display = 'block';
+  if (display) display.style.display = 'none';
+  if (submitBtn) {
+    submitBtn.textContent = 'إرسال كلمة الشكر';
+    submitBtn.setAttribute('onclick', 'submitThanks()');
+  }
+
   closeModal();
+}
+
+// ===== THANK YOU MESSAGE =====
+function submitThanks() {
+  const ta = document.getElementById('thanksText');
+  const nm = document.getElementById('thanksName');
+  const text = (ta.value || '').trim();
+  if (!text) {
+    ta.style.borderColor = '#c8102e';
+    ta.focus();
+    setTimeout(() => { ta.style.borderColor = '#d4a84a'; }, 1500);
+    return;
+  }
+  const name = (nm.value || '').trim();
+
+  // Save to localStorage
+  try {
+    const saved = JSON.parse(localStorage.getItem('tahiya_thanks') || '[]');
+    saved.push({ text: text, name: name, date: new Date().toISOString() });
+    localStorage.setItem('tahiya_thanks', JSON.stringify(saved));
+  } catch(e) {}
+
+  // Show display
+  document.getElementById('thanksDisplayText').textContent = text;
+  document.getElementById('thanksDisplayName').textContent = name ? ('— ' + name) : '';
+  document.getElementById('thanksInputArea').style.display = 'none';
+  document.getElementById('thanksDisplay').style.display = 'block';
+
+  // Play celebratory sound (reuse correct sound)
+  if (typeof playCorrect === 'function') playCorrect();
+
+  // Change button to print
+  const btn = document.getElementById('submitThanksBtn');
+  btn.textContent = 'طباعة رسالة الشكر';
+  btn.setAttribute('onclick', 'window.print()');
 }
 
 // ===== INIT =====
